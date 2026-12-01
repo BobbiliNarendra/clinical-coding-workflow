@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/*
+ * Palette taken from the Testvale Surgery logo (blue #0079c2, grey #717272)
+ * on a cool, low-glare surface so long sessions stay easy on the eye:
+ *   Testvale Blue   #0079c2   primary / interactive / headings
+ *   Testvale Deep   #00548a   emphasis and high-contrast text
+ *   Testvale Sky    #439ad2   hover and focus states
+ *   Testvale Wash   #e6f2fa   washes and tinted panels
+ *   NHS Warm Yellow #ffb81c   highlight (hero rule, placeholder notices)
+ *   NHS Red         #da291c   reserved for escalation only
+ *   Testvale Grey   #717272   secondary text
+ *   Paper / slate   #f4f7fa / #9fb4c4 — cool clinical surface
+ */
+@theme {
+  --color-paper: #f4f7fa;
+  --color-sheet: #ffffff;
+  --color-ink: #142433;
+  --color-ink-soft: #5b6570;
+  --color-rule: #dde4ea;
+  --color-rule-strong: #c3ced8;
+  --color-kraft: #9fb4c4;
+  --color-kraft-deep: #545555;
+  --color-nhs: #0079c2;
+  --color-nhs-dark: #00548a;
+  --color-nhs-wash: #e6f2fa;
+  --color-nhs-bright: #439ad2;
+  --color-nhs-grey: #717272;
+  --color-stamp: #ffb81c;
+  --color-alarm: #da291c;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, serif;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #f4f7fa;
+  color: #142433;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  /* buff paper: fibre grain + faint rule grid, like printed stationery */
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(0, 121, 194, 0.07), transparent 42%),
+    radial-gradient(circle at 86% 78%, rgba(67, 154, 210, 0.07), transparent 46%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+/* ---- form-field caption, the borrowed characteristic ---- */
+.caption {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- rubber stamp ---- */
+.stamp {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 4px 7px 3px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+  /* ink-bled edge */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  opacity: 0.94;
+}
+
+.stamp-tilt {
+  transform: rotate(-2.4deg);
+}
+
+/* ---- motion: paper settling into the tray ---- */
+/* `to { transform: none }` is deliberate: these animations run with
+   fill-mode `both`, so the final keyframe is retained after they end.
+   A retained `translateY(0)` is still a non-none transform, which would
+   make this element the containing block for position:fixed descendants
+   and break any dialog opened from inside it. `none` avoids that. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-2.4deg) scale(1.14);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-2.4deg) scale(0.985);
+  }
+  100% {
+    opacity: 0.94;
+    transform: rotate(-2.4deg) scale(1);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(36px);
+    opacity: 0.4;
+  }
+  to {
+    /* see the note on `settle` — must end at `none`, not `translateX(0)` */
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.settle {
+  animation: settle 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stamp-in {
+  animation: stamp-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drawer-in {
+  animation: drawer-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.veil {
+  animation: veil 240ms ease-out both;
+}
+
+/* ---- scrollbars inside the rail and drawer ---- */
+.thin-scroll::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #c3ced8;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 99px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #717272;
+  background-clip: content-box;
+}
+
+::selection {
+  background: #ffb81c;
+  color: #142433;
+}
+
+:focus-visible {
+  outline: 2px solid #0079c2;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- print: an open protocol prints on its own, cleanly ---- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  [data-print-hide],
+  [data-chat] {
+    display: none !important;
+  }
+  /* With a protocol open, print only that protocol */
+  #root > div:has([data-print-root]) > :not([data-print-root]) {
+    display: none !important;
+  }
+  [data-print-root],
+  [data-print-panel] {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    animation: none !important;
+  }
+  [data-print-panel] .sticky {
+    position: static !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
